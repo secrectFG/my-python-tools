@@ -7,6 +7,10 @@ replaceDicList = [
         "replaceString": """<phoneme alphabet="sapi" ph="jia 1 zai 3">加载</phoneme>"""
     },
     {
+        "stringNeedToPeplace": "下载",
+        "replaceString": """<phoneme alphabet="sapi" ph="xia 4 zai 3">下载</phoneme>"""
+    },
+    {
         "stringNeedToPeplace": "C#",
         "replaceString": """<sub alias="C Sharp">C#</sub>"""
     },

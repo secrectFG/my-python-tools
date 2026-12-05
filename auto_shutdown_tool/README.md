@@ -41,6 +41,7 @@ E:\python脚本\auto_shutdown_tool\dist\AutoShutdownTool\AutoShutdownTool.exe
 - 点击“隐藏到托盘”或关闭窗口时，可将程序收进系统托盘。
 - 选择 `关机` 时，程序会执行 `shutdown.exe /s /t 60`，留出 60 秒取消时间。
 - 选择 `休眠` 时，程序会先等待 60 秒，再执行 `shutdown.exe /h`，这 60 秒内可以取消。
+- 如果电脑在计划时间前被手动休眠，并在计划时间后才唤醒，程序会跳过这次错过的计划，改为等待下一天，不会醒来后立刻补执行。
 - 若系统未启用休眠，请用管理员权限运行：`powercfg /hibernate on`。
 
 配置文件保存在：

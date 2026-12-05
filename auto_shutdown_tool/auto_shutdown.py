@@ -15,6 +15,8 @@ RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 CONFIG_DIR = Path(os.getenv("APPDATA", str(Path.home()))) / APP_NAME
 CONFIG_FILE = CONFIG_DIR / "config.json"
 HIBERNATE_GRACE_SECONDS = 60
+RESUME_GAP_SECONDS = 10
+MISSED_SCHEDULE_GRACE_SECONDS = 120
 
 ACTION_LABELS = {
     "shutdown": "关机",
@@ -164,6 +166,7 @@ class AutoShutdownApp:
         self.next_action_at = self.compute_next_action_time()
         self.action_started = False
         self.pending_hibernate_after_id = None
+        self.last_tick_at = dt.datetime.now()
 
         self.enabled_var = tk.BooleanVar(value=self.config["enabled"])
         self.autostart_var = tk.BooleanVar(value=self.config["autostart"])
@@ -307,13 +310,34 @@ class AutoShutdownApp:
         self.update_status("设置已保存。")
 
     def tick(self) -> None:
+        now = dt.datetime.now()
+        resumed_from_sleep = (now - self.last_tick_at).total_seconds() > RESUME_GAP_SECONDS
+
         if self.next_action_at and not self.action_started:
-            if dt.datetime.now() >= self.next_action_at:
-                self.trigger_current_action()
+            if now >= self.next_action_at:
+                if self.should_skip_missed_action(now, resumed_from_sleep):
+                    self.skip_missed_action()
+                else:
+                    self.trigger_current_action()
             else:
                 self.update_status()
 
+        self.last_tick_at = now
         self.root.after(1000, self.tick)
+
+    def should_skip_missed_action(self, now: dt.datetime, resumed_from_sleep: bool) -> bool:
+        if not self.next_action_at:
+            return False
+
+        late_seconds = (now - self.next_action_at).total_seconds()
+        return resumed_from_sleep or late_seconds > MISSED_SCHEDULE_GRACE_SECONDS
+
+    def skip_missed_action(self) -> None:
+        missed_action = action_label(self.config["action"])
+        self.action_started = False
+        self.pending_hibernate_after_id = None
+        self.next_action_at = self.compute_next_action_time()
+        self.update_status(f"已跳过睡眠期间错过的{missed_action}计划。")
 
     def trigger_current_action(self) -> None:
         self.action_started = True

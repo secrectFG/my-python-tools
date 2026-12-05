@@ -13,3 +13,6 @@ auto_shutdown_tool/AutoShutdownTool.spec
 auto_shutdown_tool/dist
 auto_shutdown_tool/venv
 auto_shutdown_tool/build
+auto_shutdown_tool/release
+auto_shutdown_tool/.workbuddy
+__pycache__/
